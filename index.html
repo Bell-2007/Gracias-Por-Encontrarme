@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Her — Forrest. &amp; JVKE</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #04060c;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Fondo nocturno estilizado */
+    .sky {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 80% 18%, rgba(254, 240, 138, 0.14), transparent 34%),
+        radial-gradient(circle at 22% 28%, rgba(125, 211, 252, 0.16), transparent 46%),
+        linear-gradient(180deg, #04060d 0%, #0b1326 52%, #17121e 100%);
+      transition: background 0.9s ease;
+      z-index: 0;
+    }
+
+    body.snowing-after .sky {
+      background:
+        radial-gradient(circle at 75% 20%, rgba(186, 230, 253, 0.24), transparent 40%),
+        radial-gradient(circle at 28% 30%, rgba(254, 240, 138, 0.16), transparent 48%),
+        linear-gradient(180deg, #071226 0%, #111e38 55%, #1c162c 100%);
+    }
+
+    .cloud {
+      position: fixed;
+      height: 36px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.08);
+      filter: blur(10px);
+      pointer-events: none;
+      z-index: 1;
+      animation: cloudDrift var(--cdur) linear infinite;
+      animation-delay: var(--cdel);
+    }
+
+    @keyframes cloudDrift {
+      0% { transform: translateX(-30vw); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.7; }
+      100% { transform: translateX(125vw); opacity: 0; }
+    }
+
+    .crescent-moon {
+      position: fixed;
+      top: 9%;
+      right: 14%;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      box-shadow: -13px 6px 0 2px #fef3c7, -13px 6px 28px rgba(254, 240, 138, 0.35);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .star {
+      position: fixed;
+      border-radius: 50%;
+      background: #ffffff;
+      pointer-events: none;
+      z-index: 1;
+      animation: starShine var(--sdur) ease-in-out infinite alternate;
+    }
+
+    @keyframes starShine {
+      0% { opacity: 0.2; transform: scale(0.75); }
+      100% { opacity: 1; transform: scale(1.35); box-shadow: 0 0 8px #ffffff, 0 0 14px rgba(186, 230, 253, 0.6); }
+    }
+
+    /* Brisas de viento */
+    .wind-streak {
+      position: fixed;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(186, 230, 253, 0.25) 25%,
+        rgba(255, 255, 255, 0.65) 60%,
+        transparent
+      );
+      pointer-events: none;
+      z-index: 4;
+      animation: windMove var(--wspeed) ease-in-out infinite;
+      animation-delay: var(--wdelay);
+    }
+
+    @keyframes windMove {
+      0% { transform: translateX(-25vw) translateY(0) rotate(-3deg); width: 65px; opacity: 0; }
+      20% { opacity: 0.7; width: 200px; }
+      80% { opacity: 0.4; width: 240px; }
+      100% { transform: translateX(125vw) translateY(22px) rotate(-3deg); width: 60px; opacity: 0; }
+    }
+
+    .breeze-spark {
+      position: fixed;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #fef9c3;
+      box-shadow: 0 0 7px rgba(254, 240, 138, 0.85);
+      pointer-events: none;
+      z-index: 4;
+      animation: sparkFloat var(--spdur) linear infinite;
+      animation-delay: var(--spdel);
+    }
+
+    @keyframes sparkFloat {
+      0% { transform: translate(-8vw, var(--sy)) scale(0.7); opacity: 0; }
+      20% { opacity: 0.95; }
+      85% { opacity: 0.45; }
+      100% { transform: translate(112vw, calc(var(--sy) - 30px)) scale(1.15); opacity: 0; }
+    }
+
+    /* Copo de nieve enorme que baja de arriba hacia abajo tapando la pantalla en el segundo 21 */
+    .hero-snowflake {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      width: 195vmax;
+      height: 195vmax;
+      border-radius: 50%;
+      background:
+        radial-gradient(
+          circle at 50% 50%,
+          #ffffff 0%,
+          #f0f9ff 44%,
+          rgba(224, 242, 254, 0.95) 62%,
+          rgba(186, 230, 253, 0.35) 75%,
+          rgba(255, 255, 255, 0) 86%
+        );
+      box-shadow:
+        0 0 140px rgba(255, 255, 255, 0.95),
+        0 0 240px rgba(186, 230, 253, 0.75);
+      transform: translate(-50%, -135%) scale(0.35) rotate(-30deg);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .hero-snowflake::before {
+      content: "";
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      border: 8px dashed rgba(186, 230, 253, 0.55);
+    }
+
+    .hero-snowflake::after {
+      content: "";
+      position: absolute;
+      inset: 24%;
+      border-radius: 50%;
+      border: 5px dotted rgba(255, 255, 255, 0.8);
+    }
+
+    .hero-snowflake.drop-now {
+      animation: megaFlakeTopToBottom 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes megaFlakeTopToBottom {
+      0% {
+        transform: translate(-50%, -135%) scale(0.35) rotate(-30deg);
+        opacity: 0.92;
+      }
+      45% {
+        transform: translate(-50%, -26%) scale(1.25) rotate(75deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, 95%) scale(0.45) rotate(190deg);
+        opacity: 0;
+      }
+    }
+
+    /* Nevada continua a partir del segundo 21 */
+    .snowfall-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+    }
+
+    body.snowing-after .snowfall-layer {
+      opacity: 1;
+    }
+
+    .flake {
+      position: fixed;
+      top: -16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      animation: flakeFall var(--fdur) linear infinite;
+      animation-delay: var(--fdel);
+    }
+
+    @keyframes flakeFall {
+      0% {
+        transform: translate3d(0, -10vh, 0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.9;
+      }
+      85% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translate3d(var(--fdrift), 106vh, 0);
+        opacity: 0;
+      }
+    }
+
+    /* Azotea y estructura superior */
+    .rooftop {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 45vh;
+      min-height: 275px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .chimney {
+      position: absolute;
+      bottom: 122px;
+      left: 3%;
+      width: 44px;
+      height: 86px;
+      background: repeating-linear-gradient(
+        0deg,
+        #54191c 0px,
+        #54191c 10px,
+        #2b0c0e 10px,
+        #2b0c0e 12px
+      );
+      border-top: 6px solid #752428;
+      border-radius: 3px 3px 0 0;
+      box-shadow: 10px 0 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .chimney::after {
+      content: "";
+      position: absolute;
+      top: -18px;
+      left: 11px;
+      width: 14px;
+      height: 18px;
+      background: #3a1114;
+      border-top: 4px solid #692024;
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* Estructura superior compacta para que quepan sentados y juntitos */
+    .upper-deck {
+      position: absolute;
+      bottom: 204px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(88vw, 760px);
+      height: 12px;
+      background: linear-gradient(90deg, #334155, #64748b, #334155);
+      border-top: 3px solid #cbd5e1;
+      border-radius: 4px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      z-index: 3;
+    }
+
+    .upper-deck::before {
+      content: "";
+      position: absolute;
+      bottom: -82px;
+      left: 36px;
+      width: 9px;
+      height: 82px;
+      background: #1e293b;
+      box-shadow: calc(min(88vw, 760px) - 81px) 0 0 #1e293b;
+    }
+
+    .lights-row {
+      position: absolute;
+      bottom: 124px;
+      left: 10%;
+      width: 28%;
+      height: 22px;
+      border-bottom: 1.5px solid rgba(254, 240, 138, 0.22);
+      border-radius: 0 0 50% 50%;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+    }
+
+    .bulb {
+      width: 7px;
+      height: 10px;
+      background: #fef08a;
+      border-radius: 50% 50% 45% 45%;
+      box-shadow: 0 0 10px #facc15, 0 0 20px rgba(251, 146, 60, 0.7);
+      animation: bulbPulse var(--bdur) ease-in-out infinite alternate;
+      animation-delay: var(--bdel);
+    }
+
+    @keyframes bulbPulse {
+      0% { opacity: 0.65; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .brick-ledge {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 124px;
+      background-color: #461317;
+      background-image:
+        linear-gradient(335deg, rgba(145, 34, 40, 0.65) 21px, transparent 21px),
+        linear-gradient(155deg, rgba(105, 22, 27, 0.75) 21px, transparent 21px),
+        linear-gradient(335deg, rgba(145, 34, 40, 0.65) 21px, transparent 21px),
+        linear-gradient(155deg, rgba(72, 14, 18, 0.88) 21px, transparent 21px);
+      background-size: 52px 52px;
+      background-position: 0 2px, 4px 31px, 26px 28px, 30px 5px;
+      border-top: 11px solid #6b2025;
+      box-shadow:
+        inset 0 12px 24px rgba(0, 0, 0, 0.65),
+        0 -8px 28px rgba(0, 0, 0, 0.75);
+    }
+
+    .name-tag {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      color: #f8fafc;
+      background: rgba(10, 14, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 1px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-shadow: 0 0 10px rgba(186, 230, 253, 0.5);
+    }
+
+    /* Subir un poquito la etiqueta del nombre en personajes que tienen gorro */
+    .has-beanie .name-tag {
+      top: -34px;
+    }
+
+    /* Burbujas de charla entre todos */
+    .chat-bubble {
+      position: absolute;
+      top: -46px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border: 1px solid rgba(186, 230, 253, 0.55);
+      border-radius: 10px;
+      padding: 2px 7px;
+      font-size: 0.58rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      animation: talkCycle var(--tdur, 6.4s) ease-in-out infinite;
+      animation-delay: var(--tdel, 0s);
+      z-index: 9;
+    }
+
+    .has-beanie .chat-bubble {
+      top: -58px;
+    }
+
+    .chat-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 7px;
+      height: 7px;
+      background: rgba(15, 23, 42, 0.92);
+      border-right: 1px solid rgba(186, 230, 253, 0.55);
+      border-bottom: 1px solid rgba(186, 230, 253, 0.55);
+    }
+
+    @keyframes talkCycle {
+      0%, 100% { opacity: 0; transform: translateX(-50%) translateY(3px) scale(0.85); }
+      14%, 34% { opacity: 1; transform: translateX(-50%) translateY(0px) scale(1); }
+      46% { opacity: 0; transform: translateX(-50%) translateY(-2px) scale(0.9); }
+    }
+
+    /* Gorros, bufandas y juguetes */
+    .beanie {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-5deg);
+      width: 32px;
+      height: 13px;
+      background: var(--beanie-col, #e11d48);
+      border-radius: 14px 14px 4px 4px;
+      border-bottom: 3px solid var(--beanie-cuff, #fef08a);
+      z-index: 6;
+    }
+
+    .beanie::after {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 7px;
+      height: 7px;
+      background: var(--beanie-cuff, #fef08a);
+      border-radius: 50%;
+    }
+
+    .neck-scarf {
+      position: absolute;
+      top: 36px;
+      left: 14px;
+      width: 44px;
+      height: 8px;
+      background: var(--scarf-col, #f59e0b);
+      border-radius: 6px;
+      z-index: 3;
+    }
+
+    .toy-teddy {
+      position: absolute;
+      top: 56px;
+      right: -9px;
+      width: 14px;
+      height: 16px;
+      background: #b45309;
+      border-radius: 7px;
+      border: 1.5px solid #fde68a;
+      z-index: 5;
+    }
+
+    .toy-gift {
+      position: absolute;
+      top: 60px;
+      left: -10px;
+      width: 14px;
+      height: 13px;
+      background: #ec4899;
+      border-radius: 3px;
+      border-top: 2.5px solid #fde047;
+      z-index: 5;
+    }
+
+    .toy-car {
+      position: absolute;
+      top: 62px;
+      right: -11px;
+      width: 17px;
+      height: 8px;
+      background: #38bdf8;
+      border-radius: 4px 7px 3px 3px;
+      z-index: 5;
+    }
+
+    .toy-wand {
+      position: absolute;
+      top: 46px;
+      right: -10px;
+      width: 15px;
+      height: 2.5px;
+      background: #f8fafc;
+      transform: rotate(-25deg);
+      z-index: 5;
+    }
+
+    /* Rostros */
+    .closed-eye {
+      width: 8px;
+      height: 4.5px;
+      border-top: 2px solid #ffffff;
+      border-radius: 999px 999px 0 0;
+    }
+
+    .happy-smile {
+      width: 11px;
+      height: 5.5px;
+      border-bottom: 2px solid #ffffff;
+      border-radius: 0 0 999px 999px;
+    }
+
+    .serious-eye {
+      width: 8px;
+      height: 8px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+      position: relative;
+    }
+
+    .serious-eye::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: -1px;
+      width: 10px;
+      height: 3.5px;
+      background: #0d0f14;
+      transform: rotate(7deg);
+    }
+
+    .serious-mouth {
+      width: 11px;
+      height: 2.5px;
+      background: #ffffff;
+      border-radius: 999px;
+    }
+
+    /* Escena grupal tras el copo enorme del segundo 21 */
+    .friends-group {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.65s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    body.snowing-after .friends-group {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Todos sentados y compactos */
+    .seated-unit {
+      position: absolute;
+      bottom: var(--bot-pos, 96px);
+      left: var(--x-pos, 50%);
+      width: 66px;
+      height: 122px;
+      animation: sitChat var(--sdur, 3s) ease-in-out infinite alternate;
+      animation-delay: var(--sdel, 0s);
+    }
+
+    @keyframes sitChat {
+      0% { transform: translateY(0px) rotate(-1deg); }
+      100% { transform: translateY(-2px) rotate(1.2deg); }
+    }
+
+    .u-head {
+      position: absolute;
+      top: 0;
+      left: 14px;
+      width: 38px;
+      height: 38px;
+      background: #14161c;
+      border-radius: 50%;
+      box-shadow: inset -3px -4px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    .u-hair {
+      position: absolute;
+      inset: -4px;
+      background: #0d0f14;
+      border-radius: 50%;
+      clip-path: polygon(0% 100%, 0% 18%, 28% 0%, 72% 0%, 100% 18%, 100% 100%, 82% 88%, 65% 100%, 46% 84%, 28% 100%, 14% 88%);
+    }
+
+    .u-eyes {
+      position: absolute;
+      top: 16px;
+      left: 7px;
+      width: 24px;
+      height: 9px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .u-mouth {
+      position: absolute;
+      top: 25px;
+      left: 13.5px;
+      z-index: 2;
+    }
+
+    .u-torso {
+      position: absolute;
+      top: 42px;
+      left: 12px;
+      width: 42px;
+      height: 44px;
+      background: var(--top-col, #2563eb);
+      border-radius: 8px 8px 4px 4px;
+      box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.3);
+      z-index: 1;
+    }
+
+    .u-torso.hoodie::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 5px;
+      width: 32px;
+      height: 10px;
+      background: var(--top-col, #2563eb);
+      border-radius: 6px;
+      filter: brightness(0.85);
+    }
+
+    .u-skirt {
+      position: absolute;
+      top: 64px;
+      left: 10px;
+      width: 46px;
+      height: 28px;
+      background: var(--skirt-col, #10b981);
+      border-radius: 3px 3px 9px 9px;
+      border-top: 2px solid #fef08a;
+      z-index: 2;
+    }
+
+    .u-legs {
+      position: absolute;
+      top: 84px;
+      left: 14px;
+      width: 38px;
+      height: 22px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 3;
+    }
+
+    .u-leg {
+      width: 22px;
+      height: 12px;
+      background: var(--pants-col, #111319);
+      border-radius: 6px;
+      position: relative;
+    }
+
+    .u-shoe {
+      position: absolute;
+      top: 0;
+      right: -7px;
+      width: 11px;
+      height: 12px;
+      background: var(--shoe-col, #f8fafc);
+      border-radius: 3px 8px 6px 3px;
+    }
+
+    /* Solo Valeria abraza a Kitty */
+    .valeria-arm {
+      position: absolute;
+      top: 46px;
+      right: -9px;
+      width: 22px;
+      height: 10px;
+      background: #eab308;
+      border-radius: 999px;
+      transform: rotate(-8deg);
+      z-index: 4;
+    }
+
+    /* Kitty a la izquierda de Bell: camisa blanca, celular, pantalones negros y zapatillas */
+    .kitty-phone-mini {
+      position: absolute;
+      top: 48px;
+      left: 2px;
+      width: 8px;
+      height: 13px;
+      background: #0f172a;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 2px;
+      box-shadow: 0 0 6px rgba(125, 211, 252, 0.7);
+      z-index: 5;
+    }
+
+    .kitty-shoulder-mini {
+      position: absolute;
+      top: 46px;
+      right: -10px;
+      width: 24px;
+      height: 10px;
+      background: #f8fafc;
+      border-radius: 999px;
+      z-index: 4;
+    }
+
+    /* Mila abrazada a tu lado */
+    .mila-hug-mini {
+      position: absolute;
+      top: 46px;
+      left: -8px;
+      width: 22px;
+      height: 10px;
+      background: #9f1239;
+      border-radius: 999px;
+      transform: rotate(-14deg);
+      z-index: 4;
+    }
+
+    /* Mari y Garza se abrazan y se besan de vez en cuando */
+    .mari-kiss-unit {
+      animation: mariKissSit 6.8s ease-in-out infinite !important;
+    }
+
+    .garza-kiss-unit {
+      animation: garzaKissSit 6.8s ease-in-out infinite !important;
+    }
+
+    .kiss-heart-sit {
+      position: absolute;
+      bottom: 228px;
+      left: calc(50% + 344px);
+      font-size: 0.85rem;
+      color: #fda4af;
+      text-shadow: 0 0 8px rgba(244, 63, 94, 0.85);
+      opacity: 0;
+      animation: heartSitPop 6.8s ease-in-out infinite;
+      z-index: 8;
+    }
+
+    @keyframes mariKissSit {
+      0%, 58%, 100% { transform: translateX(0px); }
+      72%, 86% { transform: translateX(8px); }
+    }
+
+    @keyframes garzaKissSit {
+      0%, 58%, 100% { transform: translateX(0px); }
+      72%, 86% { transform: translateX(-8px); }
+    }
+
+    @keyframes heartSitPop {
+      0%, 68%, 90%, 100% { opacity: 0; transform: translateY(3px) scale(0.75); }
+      76%, 84% { opacity: 1; transform: translateY(-8px) scale(1.12); }
+    }
+
+    /* Personaje principal (Bell) sentado en el centro, sin gorro navideño */
+    .character {
+      position: absolute;
+      bottom: 96px;
+      left: 50%;
+      width: 78px;
+      height: 126px;
+      z-index: 5;
+      pointer-events: none;
+      animation: centerBodyBreathe 3.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes centerBodyBreathe {
+      0% { transform: translateX(-50%) translateY(0px); }
+      100% { transform: translateX(-50%) translateY(-2px); }
+    }
+
+    .head {
+      position: absolute;
+      top: 0;
+      left: 18px;
+      width: 42px;
+      height: 42px;
+      background: #14161c;
+      border-radius: 50%;
+      box-shadow: inset -4px -5px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .hair {
+      position: absolute;
+      inset: -5px;
+      background: #0d0f14;
+      border-radius: 50%;
+      clip-path: polygon(0% 100%, 0% 18%, 28% 0%, 72% 0%, 100% 18%, 100% 100%, 82% 88%, 65% 100%, 46% 84%, 28% 100%, 14% 88%);
+    }
+
+    .strand {
+      position: absolute;
+      background: #0d0f14;
+      width: 14px;
+      height: 11px;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      transform-origin: left center;
+      animation: hairBreeze 0.65s ease-in-out infinite alternate;
+    }
+
+    .strand-1 { top: 4px; right: -8px; animation-delay: 0.05s; }
+    .strand-2 { top: 16px; right: -10px; animation-delay: 0.2s; }
+    .strand-3 { top: 12px; left: -4px; transform: scaleX(-1); animation-delay: 0.12s; }
+
+    @keyframes hairBreeze {
+      0% { transform: rotate(-4deg) skewX(-2deg); }
+      100% { transform: rotate(24deg) skewX(9deg) scaleX(1.18); }
+    }
+
+    .eyes {
+      position: absolute;
+      top: 17px;
+      left: 8px;
+      width: 28px;
+      height: 10px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .mouth {
+      position: absolute;
+      top: 27px;
+      left: 15.5px;
+      z-index: 2;
+    }
+
+    .scarf {
+      position: absolute;
+      top: 35px;
+      left: 12px;
+      width: 54px;
+      height: 14px;
+      background: repeating-linear-gradient(90deg, #14161c 0px, #14161c 7px, #f1f5f9 7px, #f1f5f9 14px);
+      border-radius: 7px;
+      z-index: 3;
+    }
+
+    .scarf-tail {
+      position: absolute;
+      top: 8px;
+      right: -20px;
+      width: 38px;
+      height: 12px;
+      background: repeating-linear-gradient(90deg, #14161c 0px, #14161c 7px, #f1f5f9 7px, #f1f5f9 14px);
+      clip-path: polygon(0 0, 100% 30%, 95% 70%, 0 100%);
+      transform-origin: left center;
+      animation: scarfWave 0.55s ease-in-out infinite alternate;
+      z-index: 2;
+    }
+
+    @keyframes scarfWave {
+      0% { transform: rotate(-7deg) translateY(-2px); }
+      100% { transform: rotate(19deg) translateY(4px) scaleX(1.12); }
+    }
+
+    .torso {
+      position: absolute;
+      top: 47px;
+      left: 16px;
+      width: 44px;
+      height: 46px;
+      background: #14161c;
+      border-radius: 9px 9px 4px 4px;
+      z-index: 1;
+    }
+
+    .ribs {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      width: 24px;
+      height: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+
+    .rib {
+      height: 3.5px;
+      background: #f1f5f9;
+      border-radius: 2px;
+    }
+
+    .rib:nth-child(1) { width: 15px; margin: 0 auto; }
+    .rib:nth-child(2) { width: 22px; }
+    .rib:nth-child(3) { width: 20px; margin: 0 auto; }
+    .rib:nth-child(4) { width: 17px; margin: 0 auto; }
+
+    .legs {
+      position: absolute;
+      top: 90px;
+      left: 18px;
+      width: 40px;
+      height: 22px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 3;
+    }
+
+    .leg {
+      width: 23px;
+      height: 13px;
+      background: #14161c;
+      border-radius: 6px;
+      position: relative;
+    }
+
+    .bone {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      width: 14px;
+      height: 5px;
+      background: #f1f5f9;
+      border-radius: 3px;
+    }
+
+    .shoe {
+      position: absolute;
+      top: 0;
+      right: -8px;
+      width: 12px;
+      height: 13px;
+      background: #1a1c23;
+      border-radius: 3px 8px 6px 3px;
+      border-bottom: 2px solid #f8fafc;
+    }
+
+    /* Letras y reproductor */
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 740px;
+      height: 100%;
+      padding: 1.1rem 1.5rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 1.65rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: #f8fafc;
+      text-shadow: 0 0 22px rgba(186, 230, 253, 0.35);
+    }
+
+    .header p {
+      margin-top: 0.2rem;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      color: #94a3b8;
+    }
+
+    .top-story-note {
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #e2e8f0;
+      opacity: 0.88;
+      margin-top: 0.45rem;
+      margin-bottom: 0.1rem;
+      text-shadow: 0 0 12px rgba(186, 230, 253, 0.35);
+      transition: color 0.45s ease, text-shadow 0.45s ease, opacity 0.45s ease;
+    }
+
+    body.snowing-after .top-story-note {
+      color: #fef08a;
+      opacity: 1;
+      text-shadow: 0 0 14px rgba(254, 240, 138, 0.55);
+    }
+
+    .lyrics-box {
+      width: 100%;
+      height: 175px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 0.45rem;
+      overflow: hidden;
+      margin: 0.15rem auto auto;
+    }
+
+    .lyric-line {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.25);
+      opacity: 0.35;
+      transform: translateY(16px) scale(0.95);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.5s ease,
+                  color 0.5s ease,
+                  text-shadow 0.5s ease;
+      cursor: pointer;
+      max-width: 95%;
+      line-height: 1.4;
+    }
+
+    .lyric-line.side {
+      opacity: 0.55;
+      transform: translateY(0) scale(0.98);
+      color: rgba(226, 232, 240, 0.55);
+    }
+
+    .lyric-line.active {
+      color: #ffffff;
+      opacity: 1;
+      font-size: 1.7rem;
+      font-weight: 700;
+      transform: translateY(0) scale(1.05);
+      text-shadow:
+        0 0 14px rgba(255, 255, 255, 0.7),
+        0 0 28px rgba(186, 230, 253, 0.4);
+    }
+
+    .player-box {
+      width: 100%;
+      max-width: 450px;
+      background: rgba(9, 13, 24, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 0.65rem 0.85rem;
+      backdrop-filter: blur(8px);
+    }
+
+    audio {
+      width: 100%;
+      height: 36px;
+      filter: invert(0.92) hue-rotate(180deg);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sky" id="sky"></div>
+  <div class="crescent-moon"></div>
+
+  <!-- Copo de nieve enorme que baja de arriba hacia abajo tapando la pantalla en el segundo 21 -->
+  <div class="hero-snowflake" id="heroSnowflake"></div>
+
+  <!-- Nevada continua desde el segundo 21 -->
+  <div class="snowfall-layer" id="snowfallLayer"></div>
+
+  <div class="rooftop">
+    <div class="chimney"></div>
+    <div class="upper-deck"></div>
+    <div class="lights-row" id="lightsRow"></div>
+    <div class="brick-ledge"></div>
+
+    <!-- Escena grupal tras el copo enorme del segundo 21: todos juntitos, sentados y hablando -->
+    <div class="friends-group" id="friendsGroup">
+      <!-- Fila superior sentados juntitos en la estructura elevada -->
+      <div class="seated-unit has-beanie" style="--bot-pos: 216px; --x-pos: calc(50% - 330px); --top-col: #8b5cf6; --pants-col: #1e293b; --shoe-col: #fde047; --sdur: 2.8s; --sdel: 0.1s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 0.2s;">¡Qué buena noche!</div>
+        <div class="name-tag">Derek</div>
+        <div class="u-head">
+          <div class="beanie" style="--beanie-col: #10b981; --beanie-cuff: #f8fafc;"></div>
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="u-torso hoodie"></div>
+        <div class="toy-car"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <div class="seated-unit" style="--bot-pos: 216px; --x-pos: calc(50% - 250px); --top-col: #14b8a6; --pants-col: #111319; --shoe-col: #f43f5e; --sdur: 3.1s; --sdel: 0.3s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 1.4s;">Mira la nieve</div>
+        <div class="name-tag">Carol</div>
+        <div class="u-head">
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="neck-scarf" style="--scarf-col: #fb7185;"></div>
+        <div class="u-torso"></div>
+        <div class="toy-gift"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <div class="seated-unit has-beanie" style="--bot-pos: 216px; --x-pos: calc(50% - 170px); --top-col: #f97316; --pants-col: #172554; --shoe-col: #f8fafc; --sdur: 2.9s; --sdel: 0.2s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 2.6s;">¡Jajaja, sí!</div>
+        <div class="name-tag">Cele</div>
+        <div class="u-head">
+          <div class="beanie" style="--beanie-col: #38bdf8; --beanie-cuff: #fef08a;"></div>
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="u-torso"></div>
+        <div class="toy-teddy"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <div class="seated-unit" style="--bot-pos: 216px; --x-pos: calc(50% - 90px); --top-col: #38bdf8; --pants-col: #111319; --shoe-col: #fde047; --sdur: 3.2s; --sdel: 0.4s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 0.8s;">Qué frío rico</div>
+        <div class="name-tag">Sheldon</div>
+        <div class="u-head">
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="neck-scarf" style="--scarf-col: #f43f5e;"></div>
+        <div class="u-torso hoodie"></div>
+        <div class="toy-wand"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <div class="seated-unit has-beanie" style="--bot-pos: 216px; --x-pos: calc(50% - 10px); --top-col: #10b981; --pants-col: #1e293b; --shoe-col: #fde047; --sdur: 2.7s; --sdel: 0.15s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 2.0s;">¡Feliz época!</div>
+        <div class="name-tag">Haru</div>
+        <div class="u-head">
+          <div class="beanie" style="--beanie-col: #f59e0b; --beanie-cuff: #fef08a;"></div>
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="u-torso hoodie"></div>
+        <div class="toy-wand"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <div class="seated-unit" style="--bot-pos: 216px; --x-pos: calc(50% + 70px); --top-col: #f43f5e; --pants-col: #312e81; --shoe-col: #f8fafc; --sdur: 3.0s; --sdel: 0.35s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 3.2s;">Todos juntos</div>
+        <div class="name-tag">Selene</div>
+        <div class="u-head">
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="neck-scarf" style="--scarf-col: #38bdf8;"></div>
+        <div class="u-torso"></div>
+        <div class="toy-teddy"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <div class="seated-unit has-beanie" style="--bot-pos: 216px; --x-pos: calc(50% + 150px); --top-col: #eab308; --pants-col: #0f172a; --shoe-col: #38bdf8; --sdur: 3.3s; --sdel: 0.25s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 1.1s;">¡A celebrar!</div>
+        <div class="name-tag">Cesar</div>
+        <div class="u-head">
+          <div class="beanie" style="--beanie-col: #8b5cf6; --beanie-cuff: #f8fafc;"></div>
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="u-torso hoodie"></div>
+        <div class="toy-car"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <!-- Fila inferior sentados juntitos sin encimarse -->
+      <div class="seated-unit has-beanie" style="--bot-pos: 96px; --x-pos: calc(50% - 392px); --top-col: #3b82f6; --pants-col: #1e3a8a; --shoe-col: #fde047; --sdur: 2.8s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 0.5s;">¡Qué lindo!</div>
+        <div class="name-tag">Michela</div>
+        <div class="u-head">
+          <div class="beanie" style="--beanie-col: #ef4444; --beanie-cuff: #f8fafc;"></div>
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="u-torso hoodie"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <div class="seated-unit" style="--bot-pos: 96px; --x-pos: calc(50% - 314px); --top-col: #ec4899; --pants-col: #312e81; --shoe-col: #38bdf8; --sdur: 2.6s; --sdel: 0.4s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 2.3s;">Traje regalos</div>
+        <div class="name-tag">Pepitas</div>
+        <div class="u-head">
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="neck-scarf" style="--scarf-col: #22c55e;"></div>
+        <div class="u-torso"></div>
+        <div class="toy-gift"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <div class="seated-unit has-beanie" style="--bot-pos: 96px; --x-pos: calc(50% - 236px); --top-col: #22c55e; --pants-col: #0f172a; --shoe-col: #f43f5e; --sdur: 3.1s; --sdel: 0.15s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 3.6s;">¡Abrazo!</div>
+        <div class="name-tag">BabyAli</div>
+        <div class="u-head">
+          <div class="beanie" style="--beanie-col: #a855f7; --beanie-cuff: #fef08a;"></div>
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="u-torso hoodie"></div>
+        <div class="toy-teddy"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <!-- Solo Valeria abraza a Kitty -->
+      <div class="seated-unit has-beanie" style="--bot-pos: 96px; --x-pos: calc(50% - 160px); --top-col: #eab308; --pants-col: #0f172a; --shoe-col: #ec4899; --sdur: 3.3s; --sdel: 0.3s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 1.7s;">¡Kitty acá!</div>
+        <div class="name-tag">Valeria</div>
+        <div class="u-head">
+          <div class="beanie" style="--beanie-col: #ec4899; --beanie-cuff: #f8fafc;"></div>
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="u-torso hoodie"></div>
+        <div class="valeria-arm"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <!-- Kitty a tu lado izquierdo (sin montarse encima de Bell) -->
+      <div class="seated-unit" style="--bot-pos: 96px; --x-pos: calc(50% - 92px); --top-col: #f8fafc; --pants-col: #111319; --shoe-col: #f8fafc; --sdur: 2.7s; --sdel: 0.2s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 0.1s;">¡Grabando!</div>
+        <div class="name-tag">Kitty</div>
+        <div class="u-head">
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="neck-scarf" style="--scarf-col: #a855f7;"></div>
+        <div class="u-torso"></div>
+        <div class="kitty-phone-mini"></div>
+        <div class="kitty-shoulder-mini"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <!-- Mila abrazada a tu lado derecho -->
+      <div class="seated-unit" style="--bot-pos: 96px; --x-pos: calc(50% + 48px); --top-col: #9f1239; --pants-col: #2563eb; --shoe-col: #e2e8f0; --sdur: 2.9s; --sdel: 0.25s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 1.5s;">¡Juntos!</div>
+        <div class="name-tag">Milanesaa</div>
+        <div class="u-head">
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="u-torso"></div>
+        <div class="mila-hug-mini"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <!-- Doll con blusa y falda hasta las rodillas -->
+      <div class="seated-unit has-beanie" style="--bot-pos: 96px; --x-pos: calc(50% + 124px); --top-col: #a855f7; --skirt-col: #10b981; --pants-col: #14161c; --shoe-col: #f43f5e; --sdur: 3.1s; --sdel: 0.35s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 2.9s;">¡Qué bonito!</div>
+        <div class="name-tag">Doll</div>
+        <div class="u-head">
+          <div class="beanie" style="--beanie-col: #f59e0b; --beanie-cuff: #f8fafc;"></div>
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="u-torso"></div>
+        <div class="u-skirt"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <div class="seated-unit" style="--bot-pos: 96px; --x-pos: calc(50% + 196px); --top-col: #06b6d4; --pants-col: #1e293b; --shoe-col: #f59e0b; --sdur: 2.85s; --sdel: 0.4s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 0.9s;">¡Qué noche!</div>
+        <div class="name-tag">NATU</div>
+        <div class="u-head">
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="neck-scarf" style="--scarf-col: #f97316;"></div>
+        <div class="u-torso"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <div class="seated-unit" style="--bot-pos: 96px; --x-pos: calc(50% + 264px); --top-col: #fb7185; --pants-col: #111319; --shoe-col: #38bdf8; --sdur: 3.2s; --sdel: 0.1s;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 2.2s;">¡A gozar!</div>
+        <div class="name-tag">Day</div>
+        <div class="u-head">
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="neck-scarf" style="--scarf-col: #eab308;"></div>
+        <div class="u-torso hoodie"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <!-- Mari y Garza se abrazan y se besan de vez en cuando -->
+      <div class="kiss-heart-sit">♥</div>
+
+      <div class="seated-unit has-beanie mari-kiss-unit" style="--bot-pos: 96px; --x-pos: calc(50% + 332px); --top-col: #e11d48; --pants-col: #111319; --shoe-col: #fde047;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 3.4s;">Te quiero ♥</div>
+        <div class="name-tag">Mari</div>
+        <div class="u-head">
+          <div class="beanie" style="--beanie-col: #38bdf8; --beanie-cuff: #f8fafc;"></div>
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="u-torso hoodie"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+
+      <div class="seated-unit garza-kiss-unit" style="--bot-pos: 96px; --x-pos: calc(50% + 394px); --top-col: #10b981; --pants-col: #0f172a; --shoe-col: #f43f5e;">
+        <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 4.1s;">Yo igual ♥</div>
+        <div class="name-tag">Garza</div>
+        <div class="u-head">
+          <div class="u-hair"></div>
+          <div class="u-eyes"><div class="closed-eye"></div><div class="closed-eye"></div></div>
+          <div class="u-mouth happy-smile"></div>
+        </div>
+        <div class="neck-scarf" style="--scarf-col: #f59e0b;"></div>
+        <div class="u-torso"></div>
+        <div class="u-legs">
+          <div class="u-leg"><div class="u-shoe"></div></div>
+          <div class="u-leg"><div class="u-shoe"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personaje principal (Bell) sentado en el centro, sin gorro navideño -->
+    <div class="character" id="mainCharacter">
+      <div class="chat-bubble" style="--tdur: 7.2s; --tdel: 1.8s;">¡Qué momento!</div>
+      <div class="name-tag">Bell</div>
+      <div class="head">
+        <div class="hair">
+          <div class="strand strand-1"></div>
+          <div class="strand strand-2"></div>
+          <div class="strand strand-3"></div>
+        </div>
+        <div class="eyes" id="bellEyes">
+          <div class="serious-eye"></div>
+          <div class="serious-eye"></div>
+        </div>
+        <div class="mouth serious-mouth" id="bellMouth"></div>
+      </div>
+      <div class="scarf">
+        <div class="scarf-tail"></div>
+      </div>
+      <div class="torso">
+        <div class="ribs">
+          <div class="rib"></div>
+          <div class="rib"></div>
+          <div class="rib"></div>
+          <div class="rib"></div>
+        </div>
+      </div>
+      <div class="legs">
+        <div class="leg">
+          <div class="bone"></div>
+          <div class="shoe"></div>
+        </div>
+        <div class="leg">
+          <div class="bone"></div>
+          <div class="shoe"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="header">
+      <h1>Her</h1>
+      <p>Forrest. &amp; JVKE • 0:00 – 0:40</p>
+    </div>
+
+    <div class="top-story-note" id="topNote">Antes me quedaba solo . . .</div>
+    <div class="lyrics-box" id="lyricsBox"></div>
+
+    <div class="player-box">
+      <audio id="audio" src="JVKE - her (feat (mp3cut.net).mp3" autoplay controls playsinline loop></audio>
+    </div>
+  </div>
+
+  <script>
+    const scriptLines = [
+      { time: 0.0,  text: "..." },
+      { time: 8.0,  text: "i waited spring, summer, to fall" },
+      { time: 11.0, text: "Hopin' to find somebody to call my only" },
+      { time: 16.0, text: "And this year, i still feel lonely" },
+      { time: 19.0, text: "Until i saw icy blue eyes melt into mine" },
+      { time: 23.0, text: "Everything stopped, we were frozen in time" },
+      { time: 27.0, text: "Now every december i will remember" },
+      { time: 30.0, text: "How life was cold" },
+      { time: 32.0, text: "Till" },
+      { time: 33.0, text: "I" },
+      { time: 33.5, text: "Found" },
+      { time: 34.5, text: "Her" }
+    ];
+
+    const sky = document.getElementById("sky");
+    const lightsRow = document.getElementById("lightsRow");
+    const topNote = document.getElementById("topNote");
+    const lyricsBox = document.getElementById("lyricsBox");
+    const heroSnowflake = document.getElementById("heroSnowflake");
+    const snowfallLayer = document.getElementById("snowfallLayer");
+    const bellEyes = document.getElementById("bellEyes");
+    const bellMouth = document.getElementById("bellMouth");
+    const audio = document.getElementById("audio");
+
+    const NOTE_BEFORE_FLAKE = "Antes me quedaba solo . . .";
+    const NOTE_AFTER_FLAKE = ". . . hasta que te encontre";
+
+    function setStoryNote(afterFlake) {
+      topNote.textContent = afterFlake ? NOTE_AFTER_FLAKE : NOTE_BEFORE_FLAKE;
+    }
+
+    function updateBellMood(isHappy) {
+      if (isHappy) {
+        bellEyes.innerHTML = '<div class="closed-eye"></div><div class="closed-eye"></div>';
+        bellMouth.className = "mouth happy-smile";
+      } else {
+        bellEyes.innerHTML = '<div class="serious-eye"></div><div class="serious-eye"></div>';
+        bellMouth.className = "mouth serious-mouth";
+      }
+    }
+
+    for (let i = 0; i < 80; i++) {
+      const star = document.createElement("div");
+      star.className = "star";
+      const size = Math.random() * 2.1 + 0.8;
+      star.style.width = `${size}px`;
+      star.style.height = `${size}px`;
+      star.style.left = `${Math.random() * 100}vw`;
+      star.style.top = `${Math.random() * 56}vh`;
+      star.style.setProperty("--sdur", `${2 + Math.random() * 3.5}s`);
+      sky.appendChild(star);
+    }
+
+    for (let i = 0; i < 4; i++) {
+      const cloud = document.createElement("div");
+      cloud.className = "cloud";
+      cloud.style.width = `${160 + Math.random() * 140}px`;
+      cloud.style.top = `${12 + Math.random() * 32}vh`;
+      cloud.style.setProperty("--cdur", `${24 + Math.random() * 16}s`);
+      cloud.style.setProperty("--cdel", `${i * 6}s`);
+      document.body.appendChild(cloud);
+    }
+
+    for (let i = 0; i < 5; i++) {
+      const wind = document.createElement("div");
+      wind.className = "wind-streak";
+      wind.style.top = `${16 + Math.random() * 42}vh`;
+      wind.style.setProperty("--wspeed", `${6 + Math.random() * 4.5}s`);
+      wind.style.setProperty("--wdelay", `${i * 2.4}s`);
+      document.body.appendChild(wind);
+    }
+
+    for (let i = 0; i < 16; i++) {
+      const spark = document.createElement("div");
+      spark.className = "breeze-spark";
+      spark.style.setProperty("--sy", `${18 + Math.random() * 52}vh`);
+      spark.style.setProperty("--spdur", `${8 + Math.random() * 6}s`);
+      spark.style.setProperty("--spdel", `${Math.random() * 7}s`);
+      document.body.appendChild(spark);
+    }
+
+    for (let i = 0; i < 11; i++) {
+      const bulb = document.createElement("div");
+      bulb.className = "bulb";
+      bulb.style.setProperty("--bdur", `${1.6 + Math.random() * 1.4}s`);
+      bulb.style.setProperty("--bdel", `${Math.random() * 2}s`);
+      lightsRow.appendChild(bulb);
+    }
+
+    for (let i = 0; i < 60; i++) {
+      const flake = document.createElement("div");
+      flake.className = "flake";
+      const size = Math.random() * 4.5 + 2.5;
+      flake.style.width = `${size}px`;
+      flake.style.height = `${size}px`;
+      flake.style.left = `${Math.random() * 100}vw`;
+      flake.style.setProperty("--fdrift", `${(Math.random() - 0.5) * 90}px`);
+      flake.style.setProperty("--fdur", `${4.5 + Math.random() * 4.5}s`);
+      flake.style.setProperty("--fdel", `${Math.random() * 4}s`);
+      snowfallLayer.appendChild(flake);
+    }
+
+    let sec21Played = false;
+    let prevTime = 0;
+
+    function launchSec21SnowFlake() {
+      heroSnowflake.classList.remove("drop-now");
+      void heroSnowflake.offsetWidth;
+      heroSnowflake.classList.add("drop-now");
+      setTimeout(() => {
+        document.body.classList.add("snowing-after");
+        updateBellMood(true);
+        setStoryNote(true);
+      }, 540);
+    }
+
+    function syncSecond21(now) {
+      if (now < 21.0) {
+        sec21Played = false;
+        document.body.classList.remove("snowing-after");
+        heroSnowflake.classList.remove("drop-now");
+        updateBellMood(false);
+        setStoryNote(false);
+        return;
+      }
+
+      if (!sec21Played) {
+        sec21Played = true;
+        launchSec21SnowFlake();
+      } else {
+        document.body.classList.add("snowing-after");
+        updateBellMood(true);
+        setStoryNote(true);
+      }
+    }
+
+    function renderLines(activeIdx) {
+      lyricsBox.innerHTML = "";
+      const start = Math.max(0, activeIdx - 1);
+      const end = Math.min(scriptLines.length, activeIdx + 2);
+
+      for (let i = start; i < end; i++) {
+        const div = document.createElement("div");
+        div.className = "lyric-line";
+        if (i === activeIdx) div.classList.add("active");
+        else div.classList.add("side");
+
+        div.textContent = scriptLines[i].text;
+        div.addEventListener("click", () => {
+          audio.currentTime = scriptLines[i].time;
+          if (audio.currentTime >= 21.0 && !sec21Played) {
+            sec21Played = true;
+            launchSec21SnowFlake();
+          } else {
+            syncSecond21(audio.currentTime);
+          }
+          audio.play().catch(() => {});
+        });
+        lyricsBox.appendChild(div);
+      }
+    }
+
+    let lastActive = -1;
+    audio.addEventListener("timeupdate", () => {
+      const now = audio.currentTime;
+      if (now < prevTime - 0.5) {
+        sec21Played = false;
+      }
+      prevTime = now;
+      syncSecond21(now);
+
+      let activeIdx = 0;
+      for (let i = 0; i < scriptLines.length; i++) {
+        if (now >= scriptLines[i].time) {
+          activeIdx = i;
+        } else {
+          break;
+        }
+      }
+
+      if (activeIdx !== lastActive) {
+        lastActive = activeIdx;
+        renderLines(activeIdx);
+      }
+    });
+
+    renderLines(0);
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      try {
+        audio.muted = false;
+        await audio.play();
+      } catch (e) {
+        audio.muted = true;
+        audio.play().catch(() => {});
+        const unlock = async () => {
+          audio.muted = false;
+          if (audio.paused) await audio.play().catch(() => {});
+          ["pointerdown", "keydown", "touchstart"].forEach((ev) =>
+            window.removeEventListener(ev, unlock)
+          );
+        };
+        ["pointerdown", "keydown", "touchstart"].forEach((ev) =>
+          window.addEventListener(ev, unlock, { once: true })
+        );
+      }
+    });
+  </script>
+</body>
+</html>
